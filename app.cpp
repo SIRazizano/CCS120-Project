@@ -7,7 +7,18 @@ int main() {
     const int ROWS = 8, COLUMNS = 8;
 
     // -----| Variables |-----
-    int map[ROWS][COLUMNS];
+    string username = "demo", password = "CCS120";
+
+    char map[ROWS][COLUMNS] = {
+        {'.', '.', '#', '.', '.', '.', '.', '.'},
+        {'.', '#', '#', '.', '#', '#', '#', '.'},
+        {'.', '.', '.', '.', '#', '.', '.', '.'},
+        {'#', '.', '#', '.', '#', '.', '#', '#'},
+        {'.', '.', '#', '.', '.', '.', '#', '.'},
+        {'.', '#', '#', '#', '.', '#', '.', '.'},
+        {'.', '.', '.', '#', '.', '#', '.', '#'},
+        {'#', '.', '.', '.', '.', '.', '.', '.'}
+    };
 
     // -----| Map Column Header |-----
     cout << "    1  2  3  4  5  6  7  8"
@@ -15,13 +26,17 @@ int main() {
          << "    +---------------------+"
          << endl;
     
-    // ----| Map Generating |----
-    for(int row = 1; row <= ROWS; row++) {
-        cout << row << " | ";   // Map Row Header
-        for(int column = 1; column <= COLUMNS; column++) {
-            if(column != COLUMNS) cout << ".  ";
-            else cout << ".";
+    // -----| Map Generation |-----
+    for(int row = 0; row < ROWS; row++) {
+        // -----| Row |-----
+        cout << row + 1 << " | ";
+
+        // -----| Column |-----
+        for(int column = 0; column < COLUMNS; column++) {
+            cout << map[row][column];
+            if(column != COLUMNS) cout << " ";
         }
+
         cout << endl;
     }
 
