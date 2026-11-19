@@ -6,14 +6,19 @@ const int ROWS = 8, COLUMNS = 8;
 
 void generateMap(int rowLimit, int columnLimit, char map[][COLUMNS]);
 
+// -----------------------------------| Validations |-----------------------------------
+bool validateDestination(int destinationRow, int destinationColumn, char map[][COLUMNS]);
+bool validateStartingPosition(int startRow, int startColumn, char map[][COLUMNS]);
+
+
 int main() {
     // -----| Constants |-----
-
+    const int DIRECTION_COLUMNS = 2;
 
     // -----| Variables & Arrays |-----
     string username = "demo", password = "ccs120";
     string usernameInput, passwordInput;
-    int choice, startRow, startColumn;
+    int choice, startRow, startColumn, destinationRow, destinationColumn;
 
     char map[ROWS][COLUMNS] = {
         {'.', '.', '#', '.', '.', '.', '.', '.'},
@@ -25,6 +30,8 @@ int main() {
         {'.', '.', '.', '#', '.', '#', '.', '#'},
         {'#', '.', '.', '.', '.', '.', '.', '.'}
     };
+
+    char userDirections[][DIRECTION_COLUMNS] = {};
 
     // -----| Login + Simple Authentication |-----
     cout << "========== LOGIN ==========" << endl;
@@ -63,22 +70,45 @@ int main() {
 
     switch(choice) {
         case 1: {
+            generateMap(ROWS, COLUMNS, map);
+
             do {
                 cout << "Enter starting position (row column): ";
                 cin >> startRow >> startColumn;
+
                 if(map[startRow - 1][startColumn - 1] == '#') {
                     cout << "Cell blocked, choose a valid, dotted cell." << endl;
                     continue; 
                 }
                 else if(startRow < 0 || startColumn < 0) {
-                    cout << "Invalid cell. Try again.";
+                    cout << "Invalid cell. Try again." << endl;
                     continue;
                 }
-            } while(map[startRow - 1][startColumn - 1] == '#');
+            } while(validateStartingPosition(startRow, startColumn, map));
+            
+            map[startRow - 1][startColumn - 1] = 'C';
+
+            generateMap(ROWS, COLUMNS, map);
+
+            do {
+                cout << "Enter destination position (row column): ";
+                cin >> destinationRow >> destinationColumn;
+
+                if(map[destinationRow - 1][destinationColumn - 1] == '#') 
+                    cout << "Cell blocked, choose a valid, dotted cell." << endl;
+                else if(destinationRow < 0 || destinationColumn < 0) 
+                    cout << "Invalid cell. Try again." << endl;
+                else if(map[destinationRow - 1][destinationColumn - 1] == map[startRow][startColumn])
+                    cout << "Destination point must be different from starting position!";
+                continue;
+
+            } while(validateDestination(destinationRow, destinationColumn, startRow, startColumn, map));
+
+            map[destinationRow - 1][destinationColumn - 1] = 'D';
             break;
         }
         case 2: {
-
+            generateMap(ROWS, COLUMNS, map);
             break;
         }
         case 3: {
@@ -105,10 +135,6 @@ int main() {
 
         }
     }
-
-    // -----| Map Column Header |-----
-    cout << "    1 2 3 4 5 6 7 8 "    << endl
-         << "  +-----------------+"   << endl;
     
     // -----| Map Generation |-----
     generateMap(ROWS, COLUMNS, map);
@@ -118,6 +144,11 @@ int main() {
 // =========================| Functions |=========================
 
 void generateMap(int rowLimit, int columnLimit, char map[][COLUMNS]) {
+    // --------| Map Column Header |--------
+    cout << "    1 2 3 4 5 6 7 8 "    << endl
+         << "  +-----------------+"   << endl;
+
+
     for(int row = 0; row < rowLimit; row++) {
         // -----| Row |-----
         cout << row + 1 << " | ";
@@ -132,7 +163,17 @@ void generateMap(int rowLimit, int columnLimit, char map[][COLUMNS]) {
     }
 }
 
+bool validateStartingPosition(int startRow, int startColumn, char map[][COLUMNS]) {
+    return map[startRow - 1][startColumn - 1] == '#' 
+           && startRow < 0 
+           && startColumn < 0;
+}
 
+bool validateDestination(int destinationRow, int destinationColumn, int startRow, int startColumn, char map[][COLUMNS]) {
+    return  (map[destinationRow][destinationColumn] == '#' && destinationRow < 0) 
+            && 
+            (destinationColumn < 0 && map[destinationRow - 1][destinationColumn - 1] == map[startRow][startColumn]);
+    }
 
 /*
 
