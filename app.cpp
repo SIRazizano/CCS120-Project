@@ -6,8 +6,8 @@ const int ROWS = 8, COLUMNS = 8;
 
 void generateMap(int rowLimit, int columnLimit, char map[][COLUMNS]);
 
-// -----------------------------------| Validations |-----------------------------------
-bool validateDestination(int destinationRow, int destinationColumn, char map[][COLUMNS]);
+// -------------------| Validations |-------------------
+bool validateDestination(int destinationRow, int destinationColumn, int startRow, int startColumn, char map[][COLUMNS]);
 bool validateStartingPosition(int startRow, int startColumn, char map[][COLUMNS]);
 
 
