@@ -12,10 +12,10 @@ bool validateDestination(int destinationRow, int destinationColumn, int startRow
 bool validateStart(int startRow, int startColumn, char map[][COLUMNS]);
 
 // -------------------| Movements |-------------------
-int moveNorth(int startRow, int startColumn, char map[][COLUMNS]);
-int moveSouth(int startRow, int startColumn, char map[][COLUMNS]);
-int moveEast(int startRow, int startColumn, char map[][COLUMNS]);
-int moveWest(int startRow, int startColumn, char map[][COLUMNS]);
+void moveNorth(int startRow, int startColumn, char map[][COLUMNS]);
+void moveSouth(int startRow, int startColumn, char map[][COLUMNS]);
+void moveEast(int startRow, int startColumn, char map[][COLUMNS]);
+void moveWest(int startRow, int startColumn, char map[][COLUMNS]);
 
 int main() {
     // -----| Constants |-----
@@ -213,20 +213,20 @@ bool validateDestination(int destinationRow, int destinationColumn, int startRow
             (destinationColumn < 0 && map[destinationRow - 1][destinationColumn - 1] == map[startRow][startColumn]);
     }
 
-int moveNorth(int startRow, int startColumn, char map[][COLUMNS]) {
+void moveNorth(int startRow, int startColumn, char map[][COLUMNS]) {
     if(startRow - 2 < 0) {
         cout << "Cannot move courier out of vertical bounds. Try again." << endl;
-        return 0;
     } else if(map[startRow - 1][startColumn] == '#') {
         cout << "Cell blocked. Try again.";
-        return 0;
     }
 
     map[startRow - 2][startColumn] = 'C';
     map[startRow - 1][startColumn] = '*';
-    return 0;
 }
 
+void moveSouth(int startRow, int startColumn, char map[][COLUMNS]) {};
+void moveEast(int startRow, int startColumn, char map[][COLUMNS]) {};
+void moveWest(int startRow, int startColumn, char map[][COLUMNS]) {};
 
 
 /*
