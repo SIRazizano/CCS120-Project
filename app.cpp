@@ -216,15 +216,15 @@ bool validateDestination(int destinationRow, int destinationColumn, int startRow
 int moveNorth(int startRow, int startColumn, char map[][COLUMNS]) {
     if(startRow - 2 < 0) {
         cout << "Cannot move courier out of vertical bounds. Try again." << endl;
-        return;
+        return 0;
     } else if(map[startRow - 1][startColumn] == '#') {
         cout << "Cell blocked. Try again.";
-        return;
+        return 0;
     }
 
     map[startRow - 2][startColumn] = 'C';
-    map[startRow - 1][startColumn] == '*';
-    return;
+    map[startRow - 1][startColumn] = '*';
+    return 0;
 }
 
 
