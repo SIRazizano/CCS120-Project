@@ -193,7 +193,7 @@ int main() {
     
                         }
                     }
-                } while(map[currentRow][currentColumn] != map[destinationRow][destinationColumn]);
+                } while(validateFinishedRoute(currentRow, currentColumn, destinationRow, destinationColumn, countSteps));
                 break;
             }
             case 4: {
@@ -258,13 +258,22 @@ bool validateDestination(int destinationRow, int destinationColumn, int currentR
             (destinationColumn < 0 && map[destinationRow - 1][destinationColumn - 1] == map[currentRow][currentColumn]);
     }
 
+bool validateFinishedRoute(int currentRow, int currentColumn, int destinationRow, int destinationColumn, int countSteps) {
+    return (currentRow != destinationRow) 
+           && (currentColumn != destinationColumn) 
+           && (countSteps < STEPS_LIMIT);
+}
+
 void moveNorth(int currentRow, int currentColumn, char map[][COLUMNS]) {
     if(currentRow - 2 < 0) {
         cout << "Cannot move courier out of vertical bounds. Try again." << endl;
+        return;
     } else if(map[currentRow - 1][currentColumn] == '#') {
         cout << "Cell blocked. Try again.";
+        return;
     }
 
+    currentRow--;
     map[currentRow - 2][currentColumn] = 'C';
     map[currentRow - 1][currentColumn] = '*';
 }
