@@ -242,7 +242,7 @@ int currentRowPosition(int map[][COLUMNS]) {
 }
 
 int currentColumnPosition(int map[][COLUMNS]) {
-        for(int row = 0; row < ROWS; row++) {
+    for(int row = 0; row < ROWS; row++) {
         for(int column = 0; column < COLUMNS; column++) {
             if(map[row][column] == 'C') return column;
         }
