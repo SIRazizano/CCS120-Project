@@ -164,17 +164,21 @@ void generateMap(int rowLimit, int columnLimit, char map[][COLUMNS]) {
 }
 
 bool validateStartingPosition(int startRow, int startColumn, char map[][COLUMNS]) {
-    return map[startRow - 1][startColumn - 1] == '#' 
-           && startRow < 0 
-           && startColumn < 0;
+    return (map[startRow - 1][startColumn - 1] == '#') 
+           || startRow < 0 
+           || startColumn < 0;
 }
 
 bool validateDestination(int destinationRow, int destinationColumn, int startRow, int startColumn, char map[][COLUMNS]) {
     return  (map[destinationRow][destinationColumn] == '#' && destinationRow < 0) 
-            && 
+            || 
             (destinationColumn < 0 && map[destinationRow - 1][destinationColumn - 1] == map[startRow][startColumn]);
     }
 
+
+
+
+    
 /*
 
 
