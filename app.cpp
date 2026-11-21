@@ -25,6 +25,7 @@ int main() {
     string username = "demo", password = "ccs120";
     string usernameInput, passwordInput;
     int choice, startRow, startColumn, destinationRow, destinationColumn;
+    int moveHistory = 0;
 
     char map[ROWS][COLUMNS] = {
         {'.', '.', '#', '.', '.', '.', '.', '.'},
@@ -122,12 +123,16 @@ int main() {
             case 3: {
                 do {
                     char movement;
+                    string newPosition;
+
                     cout << "Enter command (N/S/E/W): ";
     
                     switch(movement) {
                         case 'n':
                         case 'N': {
                             moveNorth(startRow, startColumn, map);
+                            
+                            moveHistory++;
                             break;
                         }
                         case 's':
@@ -224,10 +229,25 @@ void moveNorth(int startRow, int startColumn, char map[][COLUMNS]) {
     map[startRow - 1][startColumn] = '*';
 }
 
-void moveSouth(int startRow, int startColumn, char map[][COLUMNS]) {};
-void moveEast(int startRow, int startColumn, char map[][COLUMNS]) {};
-void moveWest(int startRow, int startColumn, char map[][COLUMNS]) {};
+void moveSouth(int startRow, int startColumn, char map[][COLUMNS]) {}
+void moveEast(int startRow, int startColumn, char map[][COLUMNS]) {}
+void moveWest(int startRow, int startColumn, char map[][COLUMNS]) {}
 
+int currentRowPosition(int map[][COLUMNS]) {
+    for(int row = 0; row < ROWS; row++) {
+        for(int column = 0; column < COLUMNS; column++) {
+            if(map[row][column] == 'C') return row;
+        }
+    }
+}
+
+int currentColumnPosition(int map[][COLUMNS]) {
+        for(int row = 0; row < ROWS; row++) {
+        for(int column = 0; column < COLUMNS; column++) {
+            if(map[row][column] == 'C') return column;
+        }
+    }
+}
 
 /*
 
