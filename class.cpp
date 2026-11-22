@@ -7,6 +7,6 @@ int main() {
 
     const int hello = 10;
 
-    
+    return 0;
     return 0;
 }
