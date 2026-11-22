@@ -7,6 +7,7 @@ int main() {
 
     const int hello = 10;
 
+    // last silly push
     return 0;
     return 0;
 }
