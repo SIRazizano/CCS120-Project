@@ -8,10 +8,13 @@ const int ROWS = 8, COLUMNS = 8, STEPS_LIMIT = 20;
 
 // ===================| Prototypes |====================
 void generateMap(int rowLimit, int columnLimit, char map[][COLUMNS]);
+void displayMenu();
 
 // -------------------| Validations |-------------------
 bool validateDestination(int destinationRow, int destinationColumn, int currentRow, int currentColumn, char map[][COLUMNS]);
 bool validateStart(int currentRow, int currentColumn, char map[][COLUMNS]);
+bool validateFinishedRoute(int currentRow, int currentColumn, int destinationRow, int destinationColumn, int countSteps);
+
 
 // -------------------| Movements |-------------------
 void moveNorth (int currentRow, int currentColumn, char map[][COLUMNS]);
@@ -63,18 +66,9 @@ int main() {
     cout << "Login successful. Welcome " << username << "!" << endl
                                                             << endl;
 
-    // -----------------------| Menu |------------------------
-    cout << "=============== MAIN MENU ===============" << endl
-         << " 1. Set start and destination"             << endl
-         << " 2. Show map"                              << endl
-         << " 3. Move courier (N/S/E/W)"                << endl
-         << " 4. Route history and counts"              << endl
-         << " 5. Undo last move"                        << endl
-         << " 6. Restart route"                         << endl
-         << " 7. Exit"                                  << endl
-         << "=========================================" << endl
-                                                        << endl;
-    
+    // ---| Display The First Menu |---
+    displayMenu();
+
     do{
         // Prompt choice
         cout << "Enter choice (1-7): ";
@@ -110,8 +104,10 @@ int main() {
                         cout << "Cell blocked, choose a valid, dotted cell." << endl;
                     else if(destinationRow - 1 < 0 || destinationColumn - 1 < 0) 
                         cout << "Invalid cell. Try again." << endl;
-                    else if(map[destinationRow - 1][destinationColumn - 1] == map[currentRow][currentColumn])
-                        cout << "Destination point must be different from starting position!";
+                    else if(destinationRow == currentRow && destinationColumn == currentColumn)
+                        cout << "Destination point must be different from starting position!" << endl;
+                    else if(destinationRow - 1 > 8 || destinationColumn - 1 > 8)
+                        cout << "Invalid Entry, row and column must be 1 to 10 inclusive.";
                     continue;
 
                 } while(validateDestination(destinationRow, destinationColumn, currentRow, currentColumn, map));
@@ -225,6 +221,20 @@ int main() {
 
 // =====================| Function Dfinitions |=====================
 
+void displayMenu() {
+    // -----------------------| Menu |------------------------
+    cout << "=============== MAIN MENU ===============" << endl
+         << " 1. Set start and destination"             << endl
+         << " 2. Show map"                              << endl
+         << " 3. Move courier (N/S/E/W)"                << endl
+         << " 4. Route history and counts"              << endl
+         << " 5. Undo last move"                        << endl
+         << " 6. Restart route"                         << endl
+         << " 7. Exit"                                  << endl
+         << "=========================================" << endl
+                                                        << endl;
+}
+
 void generateMap(int rowLimit, int columnLimit, char map[][COLUMNS]) {
     // --------| Map Column Header |--------
     cout << "    1 2 3 4 5 6 7 8 "    << endl
@@ -241,8 +251,7 @@ void generateMap(int rowLimit, int columnLimit, char map[][COLUMNS]) {
             if(column != columnLimit) cout << " ";
         }
 
-        cout << endl 
-             << endl;
+        cout << endl;
     }
 }
 
@@ -253,15 +262,21 @@ bool validateStart(int currentRow, int currentColumn, char map[][COLUMNS]) {
 }
 
 bool validateDestination(int destinationRow, int destinationColumn, int currentRow, int currentColumn, char map[][COLUMNS]) {
-    return  (map[destinationRow][destinationColumn] == '#' && destinationRow < 0) 
+    return  (map[destinationRow - 1][destinationColumn - 1] == '#' && destinationRow < 0) 
             || 
-            (destinationColumn < 0 && map[destinationRow - 1][destinationColumn - 1] == map[currentRow][currentColumn]);
+            destinationColumn - 1 < 0 
+            || 
+            (destinationRow - 1 == currentRow - 1 && destinationColumn - 1 == currentColumn - 1)
+            ||
+            destinationRow - 1 > 8
+            ||
+            destinationColumn - 1 > 8;
     }
 
 bool validateFinishedRoute(int currentRow, int currentColumn, int destinationRow, int destinationColumn, int countSteps) {
-    return (currentRow != destinationRow) 
-           && (currentColumn != destinationColumn) 
-           && (countSteps < STEPS_LIMIT);
+    return    (currentRow - 1 != destinationRow - 1) 
+           || (currentColumn - 1 != destinationColumn - 1) 
+           || (countSteps < STEPS_LIMIT);
 }
 
 void moveNorth(int currentRow, int currentColumn, char map[][COLUMNS]) {
@@ -274,8 +289,8 @@ void moveNorth(int currentRow, int currentColumn, char map[][COLUMNS]) {
     }
 
     currentRow--;
-    map[currentRow - 2][currentColumn] = 'C';
-    map[currentRow - 1][currentColumn] = '*';
+    map[currentRow - 1][currentColumn] = 'C';
+    map[currentRow + 1][currentColumn] = '*';
 }
 
 void moveSouth(int currentRow, int currentColumn, char map[][COLUMNS]) {}
