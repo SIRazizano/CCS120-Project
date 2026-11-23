@@ -17,14 +17,14 @@ int currentColumnPosition(int map[][COLUMNS]);
 // -------------------| Validations |-------------------
 bool validateStart          (int currentRow, int currentColumn, char map[][COLUMNS]);
 bool validateDestination    (int destinationRow, int destinationColumn, int currentRow, int currentColumn, char map[][COLUMNS]);
-bool validateFinishedRoute  (int currentRow, int currentColumn, int destinationRow, int destinationColumn, int countSteps);
+bool isReached              (int currentRow, int currentColumn, int destinationRow, int destinationColumn, int countSteps);
 
 
 // -------------------| Movements |-------------------
-void moveNorth (int &currentRow, int &currentColumn, char map[][COLUMNS]);
-void moveSouth (int &currentRow, int &currentColumn, char map[][COLUMNS]);
-void moveEast  (int &currentRow, int &currentColumn, char map[][COLUMNS]);
-void moveWest  (int &currentRow, int &currentColumn, char map[][COLUMNS]);
+void moveNorth (int &currentRow, int currentColumn, char map[][COLUMNS]);
+void moveSouth (int &currentRow, int currentColumn, char map[][COLUMNS]);
+void moveEast  (int currentRow, int &currentColumn, char map[][COLUMNS]);
+void moveWest  (int currentRow, int &currentColumn, char map[][COLUMNS]);
 
 int main() {
     // -----| Constants |-----
@@ -174,7 +174,7 @@ int main() {
                         case 'n':
                         case 'N': {
                             moveNorth(currentRow, currentColumn, map);
-                            
+
                             countSteps++;
                             break;
                         }
@@ -197,7 +197,7 @@ int main() {
     
                         }
                     }
-                } while(validateFinishedRoute(currentRow, currentColumn, destinationRow, destinationColumn, countSteps));
+                } while(!isReached(currentRow, currentColumn, destinationRow, destinationColumn, countSteps));
                 break;
             }
             case 4: {
@@ -303,14 +303,14 @@ bool validateDestination(int destinationRow, int destinationColumn, int currentR
             destinationColumn - 1 > 8;
     }
 
-bool validateFinishedRoute(int currentRow, int currentColumn, int destinationRow, int destinationColumn, int countSteps) {
-    return    (currentRow - 1 != destinationRow - 1) 
-           && (currentColumn - 1 != destinationColumn - 1) 
-           || (countSteps < STEPS_LIMIT);
+bool isReached(int currentRow, int currentColumn, int destinationRow, int destinationColumn, int countSteps) {
+    return    (currentRow - 1 == destinationRow - 1) 
+           && (currentColumn - 1 == destinationColumn - 1) 
+           || (countSteps == STEPS_LIMIT);
 }
 
 // -----------------------------| Movement Functions |-----------------------------
-void moveNorth(int &currentRow, int &currentColumn, char map[][COLUMNS]) {
+void moveNorth(int &currentRow, int currentColumn, char map[][COLUMNS]) {
     if(currentRow - 1 < 0) {
         cout << "Cannot move courier out of vertical bounds. Try again." << endl;
         return;
@@ -327,9 +327,9 @@ void moveNorth(int &currentRow, int &currentColumn, char map[][COLUMNS]) {
 
 }
 
-void moveSouth  (int &currentRow, int &currentColumn, char map[][COLUMNS]) {}
-void moveEast   (int &currentRow, int &currentColumn, char map[][COLUMNS]) {}
-void moveWest   (int &currentRow, int &currentColumn, char map[][COLUMNS]) {}
+void moveSouth  (int &currentRow, int currentColumn, char map[][COLUMNS]) {}
+void moveEast   (int currentRow, int &currentColumn, char map[][COLUMNS]) {}
+void moveWest   (int currentRow, int &currentColumn, char map[][COLUMNS]) {}
 
 int currentRowPosition(int map[][COLUMNS]) {
     for(int row = 0; row < ROWS; row++) {
