@@ -6,7 +6,7 @@ using namespace std;
 // ----| Global Variables |----
 const int ROWS = 8, COLUMNS = 8, STEPS_LIMIT = 20;
 int currentRow, currentColumn, destinationRow, destinationColumn;
-int countSteps = 0, rejectedSteps = 0;
+int history = 0, rejectedSteps = 0;
 double average = 0;
 
 
@@ -15,9 +15,6 @@ void generateMap(char map[][COLUMNS]);
 void displayMenu();
 void resetStatus(char map[][COLUMNS]);
 void generateProgress();
-
-int currentRowPosition(int map[][COLUMNS]);
-int currentColumnPosition(int map[][COLUMNS]);
 
 // -------------------| Validations |-------------------
 bool validateStart          (char map[][COLUMNS]);
@@ -143,8 +140,6 @@ int main() {
                         case 'n':
                         case 'N': {
                             moveNorth(currentRow, map);
-
-                            countSteps++;
                             break;
                         }
                         case 's':
@@ -271,7 +266,7 @@ void generateProgress() {
                 << endl;
     cout << left << setw(18)
                     << "Successful moves"
-                    << ": " << countSteps
+                    << ": " << history
                     << right << setw(28)
                     << "Rejected"
                     << ": " << rejectedSteps
@@ -279,7 +274,7 @@ void generateProgress() {
 
     cout << left << setw(18)
                     << "History used"
-                    << ": " << countSteps
+                    << ": " << history
                             << " / "
                             << STEPS_LIMIT
         << right << setw(28)
@@ -297,60 +292,89 @@ bool validateStart(char map[][COLUMNS]) {
 }
 
 bool validateDestination(char map[][COLUMNS]) {
-    return  (map[destinationRow - 1][destinationColumn - 1] == '#' && destinationRow < 0) 
+    return  map[destinationRow - 1][destinationColumn - 1] == '#' 
+            || 
+            destinationRow < 0 
             || 
             destinationColumn - 1 < 0 
             || 
             (destinationRow - 1 == currentRow - 1 && destinationColumn - 1 == currentColumn - 1)
             ||
-            destinationRow - 1 > 8
+            destinationRow - 1 > ROWS
             ||
-            destinationColumn - 1 > 8;
+            destinationColumn - 1 > COLUMNS;
     }
 
 bool isReached() {
     return    (currentRow - 1 == destinationRow - 1) 
            && (currentColumn - 1 == destinationColumn - 1) 
-           || (countSteps == STEPS_LIMIT);
+           || (history == STEPS_LIMIT);
 }
 
 // -----------------------------| Movement Functions |-----------------------------
 void moveNorth(int &currentRow, char map[][COLUMNS]) {
-    if(currentRow - 1 < 0) {
+    if(currentRow - 2 < 0) {
         cout << "Cannot move courier out of vertical bounds. Try again." << endl;
         return;
-    } else if(map[currentRow - 1][currentColumn - 1] == '#') {
+    } else if(map[currentRow - 2][currentColumn - 1] == '#') {
         cout << "Cell blocked. Try again.";
         return;
     }
 
-    cout << "\n\n\n current details: " << "(" << currentRow << ", " << currentColumn << ")" << endl;
+    cout << "\n\n\n current details: " << "(" << currentRow - 1 << ", " << currentColumn << ")" << endl;
     
+    map[currentRow - 1][currentColumn - 1] = '*';
     currentRow--;
     map[currentRow - 1][currentColumn - 1] = 'C';
-    map[currentRow][currentColumn - 1] = '*';
 
 }
 
-void moveSouth  (int &currentRow, char map[][COLUMNS]) {}
-void moveEast   (int &currentColumn, char map[][COLUMNS]) {}
-void moveWest   (int &currentColumn, char map[][COLUMNS]) {}
-
-int currentRowPosition(int map[][COLUMNS]) {
-    for(int row = 0; row < ROWS; row++) {
-        for(int column = 0; column < COLUMNS; column++) {
-            if(map[row][column] == 'C') return row;
-        }
+void moveSouth  (int &currentRow, char map[][COLUMNS]) {
+    if(currentRow + 1 > ROWS) {
+        cout << "Cannot move courier out of bounds. Try again." << endl;
+        return;
+    } else if(map[currentRow][currentColumn - 1] == '#') {
+        cout << "Cell blocked. Try again." << endl;
+        return;
     }
+    
+    map[currentRow - 1][currentColumn - 1] = '*';
+    currentRow++;
+    map[currentRow - 1][currentColumn - 1] = 'C';
+
 }
 
-int currentColumnPosition(int map[][COLUMNS]) {
-    for(int row = 0; row < ROWS; row++) {
-        for(int column = 0; column < COLUMNS; column++) {
-            if(map[row][column] == 'C') return column;
-        }
+void moveEast (int &currentColumn, char map[][COLUMNS]) {
+    if(currentColumn + 1 > COLUMNS) {
+        cout << "Cannot move courier out of bounds. Try again." << endl;
+        return;
+    } else if(map[currentRow - 1][currentColumn] == '#') {
+        cout << "Cell blocked. Try again." << endl;
+        return;
     }
+    
+    map[currentRow - 1][currentColumn - 1] = '*';
+    currentColumn++;
+    map[currentRow - 1][currentColumn - 1] = 'C';
+
 }
+
+void moveWest (int &currentColumn, char map[][COLUMNS]) {
+    if(currentColumn - 2 < 0) {
+        cout << "Cannot move courier out of bounds. Try again." << endl;
+        return;
+    } else if(map[currentRow - 1][currentColumn - 2] == '#') {
+        cout << "Cell blocked. Try again." << endl;
+        return;
+    }
+    
+
+    map[currentRow - 1][currentColumn - 1] = '*';
+    currentColumn--;
+    map[currentRow - 1][currentColumn - 1] = 'C';
+    history++
+}
+
 
 /*
 
