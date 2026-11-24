@@ -6,15 +6,15 @@ using namespace std;
 // ----| Global Variables |----
 const int ROWS = 8, COLUMNS = 8, STEPS_LIMIT = 20;
 int currentRow, currentColumn, destinationRow, destinationColumn;
-int history = 0, rejectedSteps = 0;
-double average = 0;
+int history = 0, rejected = 0;
 
+double accuracy;
 
 // ===================| Prototypes |====================
-void generateMap(char map[][COLUMNS]);
+void displayMap(char map[][COLUMNS]);
 void displayMenu();
 void resetStatus(char map[][COLUMNS]);
-void generateProgress();
+void displayProgress();
 
 // -------------------| Validations |-------------------
 bool validateStart          (char map[][COLUMNS]);
@@ -80,7 +80,7 @@ int main() {
         switch(choice) {
             case 1: {
                 resetStatus(map);
-                generateMap(map);
+                displayMap(map);
 
                 do {
                     cout << endl
@@ -100,8 +100,6 @@ int main() {
                 
                 map[currentRow - 1][currentColumn - 1] = 'C';
 
-                generateMap(map);
-
                 do {
                     cout << "Enter destination position (row column): ";
                     cin >> destinationRow >> destinationColumn;
@@ -117,12 +115,15 @@ int main() {
                     continue;
 
                 } while(validateDestination(map));
+                cout << endl;
 
                 map[destinationRow - 1][destinationColumn - 1] = 'D';
+
+                displayMap(map);
                 break;
             }
             case 2: {
-                generateMap(map);
+                displayMap(map);
                 break;
             }
             case 3: {
@@ -130,9 +131,9 @@ int main() {
                     char movement;
                     string newPosition;
                     
-                    generateMap(map);
+                    displayMap(map);
 
-                    generateProgress();                                 
+                    displayProgress();                                 
                     cout << "Enter command (N/S/E/W): ";
                     cin >> movement;
 
@@ -186,7 +187,7 @@ int main() {
         }
         
         // -----| Map Generation |-----
-        generateMap(map);
+
     } while(choice != 7);
 }
 
@@ -195,7 +196,8 @@ int main() {
 
 void resetStatus(char map[][COLUMNS]) {
     currentRow = 0, currentColumn = 0;
-
+    history = 0, rejected = 0, accuracy = 0;
+    
     // -----------------| Reset Map |-----------------
     static const char ORIGINAL_ARRAY[ROWS][COLUMNS] = {
         {'.', '.', '#', '.', '.', '.', '.', '.'},
@@ -216,6 +218,7 @@ void resetStatus(char map[][COLUMNS]) {
 
 }
 
+// --------------------| Display Functions |--------------------
 void displayMenu() {
     cout << endl;
     // -----------------------| Menu |------------------------
@@ -231,7 +234,7 @@ void displayMenu() {
                                                         << endl;
 }
 
-void generateMap(char map[][COLUMNS]) {
+void displayMap(char map[][COLUMNS]) {
     // --------| Map Column Header |--------
     cout << "    1 2 3 4 5 6 7 8 "    << endl
          << "  +-----------------+"   << endl;
@@ -248,43 +251,43 @@ void generateMap(char map[][COLUMNS]) {
     }
 }
 
-void generateProgress() {
+void displayProgress() {
+    accuracy = ((history + rejected) ? (history / (history + rejected) * 100) : 0);
     cout << left << setw(18)
-                << "Current Position"
-                << ": " << "("
-                        << currentRow
-                        << ", "
-                        << currentColumn
-                        << ")"
+                 << "Current Position"
+                 << ": " << "("
+                         << currentRow
+                         << ", "
+                         << currentColumn
+                         << ")"
         << right << setw(28)
-                << "Destination"
-                << ": " << "("
-                        << destinationRow
-                        << ", "
-                        << destinationColumn
-                        << ")"
-                << endl;
+                 << "Destination"
+                 << ": " << "("
+                         << destinationRow
+                         << ", "
+                         << destinationColumn
+                         << ")"
+        << endl;
+
     cout << left << setw(18)
                     << "Successful moves"
                     << ": " << history
                     << right << setw(28)
                     << "Rejected"
-                    << ": " << rejectedSteps
+                    << ": " << rejected
                     << endl;
 
-    cout << left << setw(18)
-                    << "History used"
-                    << ": " << history
-                            << " / "
-                            << STEPS_LIMIT
-        << right << setw(28)
-                    << "Accuracy"
-                    << ": " << average
-                            << " %"
-                    << endl;
+    cout << left <<  setw(18)  << "History used"
+                               << ": "    << history
+                               << " / "   << STEPS_LIMIT
+
+         << right << setw(28)  << "Accuracy"
+                               << ": "    << accuracy
+                               << " %"
+        << endl;
 }
 
-// -----------------------------| Validation Functions |-----------------------------
+// --------------------| Validation Functions |--------------------
 bool validateStart(char map[][COLUMNS]) {
     return (map[currentRow - 1][currentColumn - 1] == '#') 
            || currentRow < 0 
@@ -311,13 +314,15 @@ bool isReached() {
            || (history == STEPS_LIMIT);
 }
 
-// -----------------------------| Movement Functions |-----------------------------
+// --------------------| Movement Functions |--------------------
 void moveNorth(int &currentRow, char map[][COLUMNS]) {
     if(currentRow - 2 < 0) {
         cout << "Cannot move courier out of vertical bounds. Try again." << endl;
+        rejected++;
         return;
     } else if(map[currentRow - 2][currentColumn - 1] == '#') {
         cout << "Cell blocked. Try again.";
+        rejected++;
         return;
     }
 
@@ -326,58 +331,62 @@ void moveNorth(int &currentRow, char map[][COLUMNS]) {
     map[currentRow - 1][currentColumn - 1] = '*';
     currentRow--;
     map[currentRow - 1][currentColumn - 1] = 'C';
-
+    history++;
 }
 
 void moveSouth  (int &currentRow, char map[][COLUMNS]) {
     if(currentRow + 1 > ROWS) {
         cout << "Cannot move courier out of bounds. Try again." << endl;
+        rejected++;
         return;
     } else if(map[currentRow][currentColumn - 1] == '#') {
         cout << "Cell blocked. Try again." << endl;
+        rejected++;
         return;
     }
     
     map[currentRow - 1][currentColumn - 1] = '*';
     currentRow++;
     map[currentRow - 1][currentColumn - 1] = 'C';
-
+    history++;
 }
 
 void moveEast (int &currentColumn, char map[][COLUMNS]) {
     if(currentColumn + 1 > COLUMNS) {
         cout << "Cannot move courier out of bounds. Try again." << endl;
+        rejected++;
         return;
     } else if(map[currentRow - 1][currentColumn] == '#') {
         cout << "Cell blocked. Try again." << endl;
+        rejected++;
         return;
     }
     
     map[currentRow - 1][currentColumn - 1] = '*';
     currentColumn++;
     map[currentRow - 1][currentColumn - 1] = 'C';
-
+    history++;
 }
 
 void moveWest (int &currentColumn, char map[][COLUMNS]) {
     if(currentColumn - 2 < 0) {
         cout << "Cannot move courier out of bounds. Try again." << endl;
+        rejected++;
         return;
     } else if(map[currentRow - 1][currentColumn - 2] == '#') {
         cout << "Cell blocked. Try again." << endl;
+        rejected++;
         return;
     }
     
-
     map[currentRow - 1][currentColumn - 1] = '*';
     currentColumn--;
     map[currentRow - 1][currentColumn - 1] = 'C';
-    history++
+    history++;
 }
 
 
 /*
-
 
      1  2  3  4  5  6  7  8
     +---------------------+
