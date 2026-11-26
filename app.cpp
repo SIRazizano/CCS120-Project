@@ -1,37 +1,62 @@
 #include <iostream>
+#include <iomanip>
+
 using namespace std;
 
 // ----| Global Variables |----
-const int ROWS = 8, COLUMNS = 8;
+const int ROWS = 8, COLUMNS = 8, 
+          STEPS_LIMIT = 20, MAX_HISTORY = STEPS_LIMIT + 1;
 
-void generateMap(int rowLimit, int columnLimit, char map[][COLUMNS]);
+int currentRow, currentColumn,
+    destinationRow, destinationColumn;
+
+int history = 0, rejected = 0;
+
+double accuracy;
+
+char map[ROWS][COLUMNS] = {
+    {'.', '.', '#', '.', '.', '.', '.', '.'},
+    {'.', '#', '#', '.', '#', '#', '#', '.'},
+    {'.', '.', '.', '.', '#', '.', '.', '.'},
+    {'#', '.', '#', '.', '#', '.', '#', '#'},
+    {'.', '.', '#', '.', '.', '.', '#', '.'},
+    {'.', '#', '#', '#', '.', '#', '.', '.'},
+    {'.', '.', '.', '#', '.', '#', '.', '#'},
+    {'#', '.', '.', '.', '.', '.', '.', '.'}
+};
+
+// ===================| Prototypes |====================
+void displayMap(char map[][COLUMNS]);
+void displayMenu();
+void resetStatus(char map[][COLUMNS]);
+void displayProgress();
+
+
 
 // -------------------| Validations |-------------------
-bool validateDestination(int destinationRow, int destinationColumn, int startRow, int startColumn, char map[][COLUMNS]);
-bool validateStartingPosition(int startRow, int startColumn, char map[][COLUMNS]);
+bool validateStart          (char map[][COLUMNS]);
+bool validateDestination    (char map[][COLUMNS]);
+bool isReached              ();
 
+
+// -------------------| Movements |-------------------
+void moveNorth (int &currentRow, char map[][COLUMNS]);
+void moveSouth (int &currentRow, char map[][COLUMNS]);
+void moveEast  (int &currentColumn, char map[][COLUMNS]);
+void moveWest  (int &currentColumn, char map[][COLUMNS]);
+
+
+// -------------------| Calculations |-------------------
+void calculateAccuracy();
 
 int main() {
-    // -----| Constants |-----
-    const int DIRECTION_COLUMNS = 2;
 
-    // -----| Variables & Arrays |-----
+    // ----------| Variables & Arrays |----------
     string username = "demo", password = "ccs120";
     string usernameInput, passwordInput;
-    int choice, startRow, startColumn, destinationRow, destinationColumn;
+    int choice;
 
-    char map[ROWS][COLUMNS] = {
-        {'.', '.', '#', '.', '.', '.', '.', '.'},
-        {'.', '#', '#', '.', '#', '#', '#', '.'},
-        {'.', '.', '.', '.', '#', '.', '.', '.'},
-        {'#', '.', '#', '.', '#', '.', '#', '#'},
-        {'.', '.', '#', '.', '.', '.', '#', '.'},
-        {'.', '#', '#', '#', '.', '#', '.', '.'},
-        {'.', '.', '.', '#', '.', '#', '.', '#'},
-        {'#', '.', '.', '.', '.', '.', '.', '.'}
-    };
-
-    char userDirections[][DIRECTION_COLUMNS] = {};
+    char directionHistory[][MAX_HISTORY] = {};
 
     // -----| Login + Simple Authentication |-----
     cout << "========== LOGIN ==========" << endl;
@@ -50,9 +75,162 @@ int main() {
             continue;
         }
     } while(usernameInput != username || passwordInput != password);
-    cout << "Login successful. Welcome " << username << "!" << endl
-                                                            << endl;
+    cout << "Login successful. Welcome " << username << "!" << endl;
 
+                                                            
+    do{
+        // ---| Display The First Menu |---
+        displayMenu();
+
+        // Prompt choice
+        cout << "Enter choice (1-7): ";
+        cin >> choice;
+        switch(choice) {
+            case 1: {
+                resetStatus(map);
+                displayMap(map);
+
+                do {
+                    cout << endl
+                         << "Enter starting position (row column): ";
+                    cin >> currentRow >> currentColumn;
+
+                    if(map[currentRow - 1][currentColumn - 1] == '#') {
+                        cout << "Cell blocked, choose a valid, dotted cell." << endl;
+                        continue; 
+                    }
+                    else if(currentRow < 0 || currentColumn < 0) {
+                        cout << "Invalid cell. Try again." << endl;
+                        continue;
+                    }
+
+                } while(validateStart(map));
+                
+                map[currentRow - 1][currentColumn - 1] = 'C';
+
+                do {
+                    cout << "Enter destination position (row column): ";
+                    cin >> destinationRow >> destinationColumn;
+
+                    if(map[destinationRow - 1][destinationColumn - 1] == '#') 
+                        cout << "Cell blocked, choose a valid, dotted cell." << endl;
+                    else if(destinationRow - 1 < 0 || destinationColumn - 1 < 0) 
+                        cout << "Invalid cell. Try again." << endl;
+                    else if(destinationRow == currentRow && destinationColumn == currentColumn)
+                        cout << "Destination point must be different from starting position!" << endl;
+                    else if(destinationRow - 1 > 8 || destinationColumn - 1 > 8)
+                        cout << "Invalid Entry, row and column must be 1 to 10 inclusive.";
+                    continue;
+
+                } while(validateDestination(map));
+                cout << endl;
+
+                map[destinationRow - 1][destinationColumn - 1] = 'D';
+
+                displayMap(map);
+                break;
+            }
+            case 2: {
+                displayMap(map);
+                break;
+            }
+            case 3: {
+                do {
+                    char movement;
+                    string newPosition;
+
+                    displayMap(map);
+                    displayProgress();
+
+                    cout << "Enter command (N/S/E/W): ";
+                    cin >> movement;
+
+                    switch(movement) {
+                        case 'n':
+                        case 'N': {
+                            moveNorth(currentRow, map);
+                            break;
+                        }
+                        case 's':
+                        case 'S': {
+                            moveSouth(currentRow, map);
+                            break;
+                        }
+                        case 'e':
+                        case 'E': {
+                            moveEast(currentColumn, map);
+                            break;
+                        }
+                        case 'w':
+                        case 'W': {
+                            moveWest(currentColumn, map);
+                            break;
+                        }
+                        default: {
+                            
+                        }
+                    }
+                    calculateAccuracy();
+                } while(!isReached());
+
+                break;
+            }
+            case 4: {
+
+                break;
+            }
+            case 5: {
+
+                break;
+            }
+            case 6: {
+
+                break;
+            }
+            case 7: {
+
+                break;
+            }
+            default: {
+
+            }
+        }
+        
+        // -----| Map Generation |-----
+
+    } while(choice != 7);
+}
+
+
+// =====================| Function Dfinitions |=====================
+
+void resetStatus(char map[][COLUMNS]) {
+    currentRow = 0, currentColumn = 0;
+    history = 0, rejected = 0, accuracy = 0;
+    
+    // -----------------| Reset Map |-----------------
+    static const char ORIGINAL_ARRAY[ROWS][COLUMNS] = {
+        {'.', '.', '#', '.', '.', '.', '.', '.'},
+        {'.', '#', '#', '.', '#', '#', '#', '.'},
+        {'.', '.', '.', '.', '#', '.', '.', '.'},
+        {'#', '.', '#', '.', '#', '.', '#', '#'},
+        {'.', '.', '#', '.', '.', '.', '#', '.'},
+        {'.', '#', '#', '#', '.', '#', '.', '.'},
+        {'.', '.', '.', '#', '.', '#', '.', '#'},
+        {'#', '.', '.', '.', '.', '.', '.', '.'}
+    };
+    
+    for(int row = 0; row < ROWS; row++) {
+        for(int column = 0; column < COLUMNS; column++) {
+            map[row][column] = ORIGINAL_ARRAY[row][column];
+        }
+    }
+
+}
+
+// --------------------| Display Functions |--------------------
+void displayMenu() {
+    cout << endl;
     // -----------------------| Menu |------------------------
     cout << "=============== MAIN MENU ===============" << endl
          << " 1. Set start and destination"             << endl
@@ -64,119 +242,185 @@ int main() {
          << " 7. Exit"                                  << endl
          << "=========================================" << endl
                                                         << endl;
-    // Prompt choice
-    cout << "Enter choice (1-7): ";
-    cin >> choice;
-
-    switch(choice) {
-        case 1: {
-            generateMap(ROWS, COLUMNS, map);
-
-            do {
-                cout << "Enter starting position (row column): ";
-                cin >> startRow >> startColumn;
-
-                if(map[startRow - 1][startColumn - 1] == '#') {
-                    cout << "Cell blocked, choose a valid, dotted cell." << endl;
-                    continue; 
-                }
-                else if(startRow < 0 || startColumn < 0) {
-                    cout << "Invalid cell. Try again." << endl;
-                    continue;
-                }
-            } while(validateStartingPosition(startRow, startColumn, map));
-            
-            map[startRow - 1][startColumn - 1] = 'C';
-
-            generateMap(ROWS, COLUMNS, map);
-
-            do {
-                cout << "Enter destination position (row column): ";
-                cin >> destinationRow >> destinationColumn;
-
-                if(map[destinationRow - 1][destinationColumn - 1] == '#') 
-                    cout << "Cell blocked, choose a valid, dotted cell." << endl;
-                else if(destinationRow < 0 || destinationColumn < 0) 
-                    cout << "Invalid cell. Try again." << endl;
-                else if(map[destinationRow - 1][destinationColumn - 1] == map[startRow][startColumn])
-                    cout << "Destination point must be different from starting position!";
-                continue;
-
-            } while(validateDestination(destinationRow, destinationColumn, startRow, startColumn, map));
-
-            map[destinationRow - 1][destinationColumn - 1] = 'D';
-            break;
-        }
-        case 2: {
-            generateMap(ROWS, COLUMNS, map);
-            break;
-        }
-        case 3: {
-
-            break;
-        }
-        case 4: {
-
-            break;
-        }
-        case 5: {
-
-            break;
-        }
-        case 6: {
-
-            break;
-        }
-        case 7: {
-
-            break;
-        }
-        default: {
-
-        }
-    }
-    
-    // -----| Map Generation |-----
-    generateMap(ROWS, COLUMNS, map);
 }
 
-
-// =========================| Functions |=========================
-
-void generateMap(int rowLimit, int columnLimit, char map[][COLUMNS]) {
+void displayMap(char map[][COLUMNS]) {
     // --------| Map Column Header |--------
     cout << "    1 2 3 4 5 6 7 8 "    << endl
          << "  +-----------------+"   << endl;
 
 
-    for(int row = 0; row < rowLimit; row++) {
-        // -----| Row |-----
+    for(int row = 0; row < ROWS; row++) {
         cout << row + 1 << " | ";
-
-        // -----| Column |-----
-        for(int column = 0; column < columnLimit; column++) {
+        for(int column = 0; column < COLUMNS; column++) {
             cout << map[row][column];
-            if(column != columnLimit) cout << " ";
+            if(column != COLUMNS) cout << " ";
         }
 
         cout << endl;
     }
 }
 
-bool validateStartingPosition(int startRow, int startColumn, char map[][COLUMNS]) {
-    return map[startRow - 1][startColumn - 1] == '#' 
-           && startRow < 0 
-           && startColumn < 0;
+void displayProgress() {
+    cout << fixed << setprecision(2);
+
+    cout << left  << setw(18)
+                  << "Current Position: "
+                  << "("
+                          << currentRow
+                          << ", "
+                          << currentColumn
+                          << ")"
+         << right << setw(28)
+                  << "Destination: ("
+                          << destinationRow
+                          << ", "
+                          << destinationColumn
+                          << ")"
+         << endl;
+
+    cout << left  << setw(18)
+                  << "Successful moves: "
+                  << setw(8)
+                  << history
+         << right << setw(22)
+                  << "Rejected: " 
+                  << rejected
+                  << endl;
+
+    cout << left  << setw(18)  
+                  << "History used: "
+                  << history
+                  << " / "   << STEPS_LIMIT
+
+         << right << setw(24)  
+                  << "Accuracy: "
+                  << accuracy
+                  << "%"
+        << endl;
 }
 
-bool validateDestination(int destinationRow, int destinationColumn, int startRow, int startColumn, char map[][COLUMNS]) {
-    return  (map[destinationRow][destinationColumn] == '#' && destinationRow < 0) 
-            && 
-            (destinationColumn < 0 && map[destinationRow - 1][destinationColumn - 1] == map[startRow][startColumn]);
+// --------------------| Validation Functions |--------------------
+bool validateStart(char map[][COLUMNS]) {
+    return (map[currentRow - 1][currentColumn - 1] == '#') 
+           || currentRow < 0 
+           || currentColumn < 0;
+}
+
+bool validateDestination(char map[][COLUMNS]) {
+    return  map[destinationRow - 1][destinationColumn - 1] == '#' 
+            || 
+            destinationRow < 0 
+            || 
+            destinationColumn - 1 < 0 
+            || 
+            (destinationRow - 1 == currentRow - 1 && destinationColumn - 1 == currentColumn - 1)
+            ||
+            destinationRow - 1 > ROWS
+            ||
+            destinationColumn - 1 > COLUMNS;
     }
 
-/*
+bool isValidStep() {
+    return    (currentRow - 1) - 1 < 0 
+           || map[(currentRow - 1) - 1][currentColumn - 1] == '#'
+           
+           || currentRow + 1 > ROWS
+           || map[(currentRow - 1) + 1][currentColumn - 1] == '#'
+           
+           || currentColumn + 1 > COLUMNS
+           || map[currentRow - 1][(currentColumn - 1) + 1] == '#'
+           
+           || (currentColumn - 1) - 1 < 0
+           || map[currentRow - 1][(currentColumn - 1) - 1] == '#';
 
+}
+
+bool isReached() {
+    return    (currentRow - 1 == destinationRow - 1) 
+           && (currentColumn - 1 == destinationColumn - 1) 
+           || (history == STEPS_LIMIT);
+}
+
+// --------------------| Movement Functions |--------------------
+void moveNorth(int &currentRow, char map[][COLUMNS]) {
+    if((currentRow - 1) - 1 < 0) {
+        cout << "Cannot move courier out of vertical bounds. Try again." << endl;
+        rejected++;
+        return;
+    } else if(map[(currentRow - 1) - 1][currentColumn - 1] == '#') {
+        cout << "Cell blocked. Try again.";
+        rejected++;
+        return;
+    }
+
+    cout << "\n\n\n current details: " << "(" << currentRow - 1 << ", " << currentColumn << ")" << endl;
+    
+    map[currentRow - 1][currentColumn - 1] = '*';
+    currentRow--;
+    map[currentRow - 1][currentColumn - 1] = 'C';
+
+    history++;
+}
+
+void moveSouth (int &currentRow, char map[][COLUMNS]) {
+    if(currentRow + 1 > ROWS) {
+        cout << "Cannot move courier out of bounds. Try again." << endl;
+        rejected++;
+        return;
+    } else if(map[(currentRow - 1) + 1][currentColumn - 1] == '#') {
+        cout << "Cell blocked. Try again." << endl;
+        rejected++;
+        return;
+    }
+    
+    map[currentRow - 1][currentColumn - 1] = '*';
+    currentRow++;
+    map[currentRow - 1][currentColumn - 1] = 'C';
+
+    history++;
+}
+
+void moveEast (int &currentColumn, char map[][COLUMNS]) {
+    if(currentColumn + 1 > COLUMNS) {
+        cout << "Cannot move courier out of bounds. Try again." << endl;
+        rejected++;
+        return;
+    } else if(map[currentRow - 1][(currentColumn - 1) + 1] == '#') {
+        cout << "Cell blocked. Try again." << endl;
+        rejected++;
+        return;
+    }
+    
+    map[currentRow - 1][currentColumn - 1] = '*';
+    currentColumn++;
+    map[currentRow - 1][currentColumn - 1] = 'C';
+
+    history++;
+}
+
+void moveWest (int &currentColumn, char map[][COLUMNS]) {
+    if((currentColumn - 1) - 1  < 0) {
+        cout << "Cannot move courier out of bounds. Try again." << endl;
+        rejected++;
+        return;
+    } else if(map[currentRow - 1][(currentColumn - 1) - 1] == '#') {
+        cout << "Cell blocked. Try again." << endl;
+        rejected++;
+        return;
+    }
+    
+    map[currentRow - 1][currentColumn - 1] = '*';
+    currentColumn--;
+    map[currentRow - 1][currentColumn - 1] = 'C';
+
+    history++;
+}
+
+void calculateAccuracy() {
+    accuracy = ((history + rejected) ? static_cast<double>(history) / (history + rejected) * 100 : 0);
+}
+/*
 
      1  2  3  4  5  6  7  8
     +---------------------+
