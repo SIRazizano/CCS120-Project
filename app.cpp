@@ -3,14 +3,23 @@
 
 using namespace std;
 
-// ----| Global Variables |----
-const int ROWS = 8, COLUMNS = 8, 
-          STEPS_LIMIT = 20, MAX_HISTORY = STEPS_LIMIT + 1;
+// ======================| Global Variables |======================
 
-int currentRow, currentColumn,
-    destinationRow, destinationColumn;
+// --------| Constants |--------
+const int ROWS        = 8, 
+          COLUMNS     = 8, 
+          STEPS_LIMIT = 20, 
+          MAX_HISTORY = STEPS_LIMIT + 1;
 
-int history = 0, rejected = 0;
+const string USERNAME = "demo", 
+             PASSWORD = "ccs120";
+
+
+int currentRow     = 0, currentColumn     = 0,
+    destinationRow = 0, destinationColumn = 0;
+
+int history  = 0, 
+    rejected = 0;
 
 double accuracy;
 
@@ -25,25 +34,30 @@ char map[ROWS][COLUMNS] = {
     {'#', '.', '.', '.', '.', '.', '.', '.'}
 };
 
-// ===================| Prototypes |====================
-void displayMap(char map[][COLUMNS]);
-void displayMenu();
-void resetStatus(char map[][COLUMNS]);
-void displayProgress();
+// ============================| Prototypes |=============================
 
+// -------------------| Display Functions |-------------------
+void displayMap             (char map[][COLUMNS]);
+void resetStatus            (char map[][COLUMNS]);
+void displayMenu            ();
+void displayProgress        ();
+void displayInstructions    ();
 
 
 // -------------------| Validations |-------------------
 bool validateStart          (char map[][COLUMNS]);
 bool validateDestination    (char map[][COLUMNS]);
+bool validateLogin          (string usernameInput, string passwordInput);
 bool isReached              ();
+bool directionAttempted     ();
 
 
 // -------------------| Movements |-------------------
-void moveNorth (int &currentRow, char map[][COLUMNS]);
-void moveSouth (int &currentRow, char map[][COLUMNS]);
-void moveEast  (int &currentColumn, char map[][COLUMNS]);
-void moveWest  (int &currentColumn, char map[][COLUMNS]);
+void moveNorth  (int &currentRow,    char map[][COLUMNS]);
+void moveSouth  (int &currentRow,    char map[][COLUMNS]);
+void moveEast   (int &currentColumn, char map[][COLUMNS]);
+void moveWest   (int &currentColumn, char map[][COLUMNS]);
+
 
 
 // -------------------| Calculations |-------------------
@@ -52,10 +66,11 @@ void calculateAccuracy();
 int main() {
 
     // ----------| Variables & Arrays |----------
-    string username = "demo", password = "ccs120";
-    string usernameInput, passwordInput;
-    int choice;
 
+    string usernameInput, 
+           passwordInput;
+
+    int choice;
     char directionHistory[][MAX_HISTORY] = {};
 
     // -----| Login + Simple Authentication |-----
@@ -63,37 +78,42 @@ int main() {
     do {
         cout << "Enter username: ";
         cin >> usernameInput;
-        if(usernameInput != username) {
+        if(usernameInput != USERNAME) {
             cout << "Username unavailable. Try again!" << endl;
             continue;
         }
 
         cout << "Enter password: ";
         cin >> passwordInput;
-        if(passwordInput != password) {
+        if(passwordInput != PASSWORD) {
             cout << "Password incorrect. Try again!" << endl;
             continue;
         }
-    } while(usernameInput != username || passwordInput != password);
-    cout << "Login successful. Welcome " << username << "!" << endl;
+    } while(validateLogin(usernameInput, passwordInput));
+
+    cout << "Login successful. Welcome " << USERNAME << "!" << endl;
 
                                                             
     do{
-        // ---| Display The First Menu |---
         displayMenu();
 
         // Prompt choice
         cout << "Enter choice (1-7): ";
         cin >> choice;
+        cout << endl;
+
         switch(choice) {
             case 1: {
-                resetStatus(map);
+                if(directionAttempted()) {
+                    cout << "|^| Already set destination! |^|" << endl;
+                    break;
+                }
                 displayMap(map);
 
                 do {
                     cout << endl
                          << "Enter starting position (row column): ";
-                    cin >> currentRow >> currentColumn;
+                    cin  >> currentRow >> currentColumn;
 
                     if(map[currentRow - 1][currentColumn - 1] == '#') {
                         cout << "Cell blocked, choose a valid, dotted cell." << endl;
@@ -141,9 +161,12 @@ int main() {
 
                     displayMap(map);
                     displayProgress();
+                    displayInstructions();
 
-                    cout << "Enter command (N/S/E/W): ";
+                    cout << "Enter command (N/S/E/W), or (U) to undo a step: ";
                     cin >> movement;
+                    
+                    if(movement == 'U' || movement == 'u') {}
 
                     switch(movement) {
                         case 'n':
@@ -183,20 +206,11 @@ int main() {
 
                 break;
             }
-            case 6: {
-
-                break;
-            }
-            case 7: {
-
-                break;
-            }
-            default: {
-
-            }
+            case 6: break;
+            default: cout << "Invalid input!" << endl;
         }
         
-    } while(choice != 7);
+    } while(choice != 6);
 }
 
 
@@ -237,9 +251,8 @@ void displayMenu() {
          << " 2. Show map"                              << endl
          << " 3. Move courier (N/S/E/W)"                << endl
          << " 4. Route history and counts"              << endl
-         << " 5. Undo last move"                        << endl
-         << " 6. Restart route"                         << endl
-         << " 7. Exit"                                  << endl
+         << " 5. Restart route"                         << endl
+         << " 6. Exit"                                  << endl
          << "=========================================" << endl
                                                         << endl;
 }
@@ -268,44 +281,67 @@ void displayProgress() {
     cout << fixed << setprecision(2);
 
     cout << left << setw(18)
-                 << "Current Position: "
+                    << "Current Position: "
                  << "("
-                    << currentRow
-                    << ", "
-                    << currentColumn
-                    << ")"
+                 << currentRow
+                 << ", "
+                 << currentColumn
+                 << ")"
          << right << setw(28)
-                  << "Destination: ("
-                    << destinationRow
-                    << ", "
-                    << destinationColumn
-                    << ")"
+                    << "Destination: ("
+                  << destinationRow
+                  << ", "
+                  << destinationColumn
+                  << ")"
          << endl;
 
     cout << left  << setw(18)
-                  << "Successful moves: "
+                    << "Successful moves: "
                   << setw(8)
-                  << history
+                    << history
          << right << setw(22)
-                  << "Rejected: " 
+                    << "Rejected: " 
                   << rejected
                   << endl;
 
     cout << left  << setw(18)  
-                  << "History used: "
+                    << "History used: "
                   << history
                   << " / "   << STEPS_LIMIT
 
          << right << setw(24)  
-                  << "Accuracy: "
+                    << "Accuracy: "
                   << accuracy
                   << "%"
         << endl;
 }
 
+void displayInstructions() {
+    cout << left  << setw(10)
+                    << "North: "
+                  << "n/N"
+         << right << setw(10)
+                    << "South: "
+                  << "S/s"
+         << endl;
+    cout << left  << setw(10)
+                    << "East: "
+                  << "E/e"
+         << right << setw(10)
+                    << "West: "
+                  << "W/w"
+         << endl;
+}
 
 
 // --------------------| Validation Functions |--------------------
+
+bool validateLogin(string usernameInput, string passwordInput) {
+    return usernameInput != USERNAME || passwordInput != PASSWORD;
+}
+
+
+
 bool validateStart(char map[][COLUMNS]) {
     return (map[currentRow - 1][currentColumn - 1] == '#') 
            || currentRow < 0 
@@ -354,6 +390,10 @@ bool isReached() {
 }
 
 
+
+bool directionAttempted() {
+    return (destinationRow && destinationColumn);
+}
 
 // --------------------| Movement Functions |--------------------
 void moveNorth(int &currentRow, char map[][COLUMNS]) {
