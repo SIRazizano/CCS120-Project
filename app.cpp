@@ -14,7 +14,6 @@ const int ROWS        = 8,
 const string USERNAME = "demo", 
              PASSWORD = "ccs120";
 
-
 // ---------------------------| Boolean Variables |----------------------------
 bool routeSet           = false;
 bool simulationFinished = false;
@@ -53,7 +52,8 @@ string directionHistory    [MAX_STEPS + 1] = {};    // The 20 steps + the starti
 
 // ====================================| Prototypes |=====================================
 
-// ---------------------------| Display Functions |---------------------------
+// ---------------------------| Display Functions |------------------------------
+void    displayProgress             (string route);
 string  displayRoute                ();
 void    displayMap                  ();
 void    displayRules                ();
@@ -63,9 +63,8 @@ void    displayWelcome              ();
 void    displayProgress             ();
 void    displayInstructions         ();
 void    addToHistory                ();
-void    displaySummary              ();
 
-// ------------------------------| Validations |------------------------------
+// ------------------------------| Validations |---------------------------------
 bool    isValidLogin                (string usernameInput, string passwordInput);
 bool    isValidStart                (char map[][COLUMNS]);
 bool    isValidDestination          (char map[][COLUMNS]);
@@ -88,6 +87,8 @@ int main() {
     // ---------------| main Local Variables |---------------
     string usernameInput, 
            passwordInput;
+    string route;
+
     int choice;
     int loginAttempts = 0;
 
@@ -133,7 +134,7 @@ int main() {
     displayRules();
     
     // * Map Courier Menu Process *
-    do{
+    do {
         displayMenu();
 
         // * Prompt choice *
@@ -149,8 +150,8 @@ int main() {
 
                 // * Avoiding repeated entries after the first starting and destination points innitilization *
                 if(routeSet) {
-                    cout << "|^| Already Set Starting and Destination Positions |^|" << endl
-                                                                                     << endl;
+                    cout << "|^| Starting and Destination positions are already set|^|" << endl
+                                                                                        << endl;
                     break;
                 }
 
@@ -165,29 +166,34 @@ int main() {
                         // * Prompt starting position, input in the same line separated with spaces. Row first, column second *
                         cout << "Enter starting position (row column): ";
                         cin  >> currentRow >> currentColumn;
-    
+                        
+                        // * Avoiding out-of-bounds starting positions *
+                        if(isOutOfStartingBounds()) {
+                            cout << "|!| Invalid cell. Try again |!|" << endl;
+                            continue;
+                        }
+
                         // * Avoiding starting positions in blocked cells *
-                        if(map[currentRow][currentColumn] == '#') {
-                            cout << "Cell blocked, choose a valid, dotted cell." << endl;
+                        else if(map[currentRow][currentColumn] == '#') {
+                            cout << "|!| Cell blocked. Choose a valid, dotted cell |!|" << endl;
                             continue; 
                         }
     
-                        // * Avoiding out-of-bounds starting positions *
-                        else if(isOutOfStartingBounds()) {
-                            cout << "Invalid cell. Try again." << endl;
-                            continue;
-                        }
-    
+                        cout << endl;
                     } while(!isValidStart(map));
                     // * End of starting positions input *
-                    
+
                     // * Display the starting position as C. Then append the starting point as the first element of the path history *
                     map[currentRow][currentColumn] = 'C';
                     addToHistory();
 
+                    // * setting starting row and column for reset purposes *
                     startRow    = currentRow;
                     startColumn = currentColumn;
-    
+                    
+                    // * Display the map where the starting point is set, so the user defines the destination point accordingly *
+                    displayMap();
+
                     // * Prompt destination point. Repeat for invalid entries *
                     do {
     
@@ -197,22 +203,22 @@ int main() {
                                             
                         // * Avoiding destinations in blocked cells *
                         if(map[destinationRow][destinationColumn] == '#') 
-                            cout << "Cell blocked, choose a valid, dotted cell." << endl;
+                            cout << "|!| Cell blocked, choose a valid, dotted cell |!|" << endl << endl;
                         
                         // * Avoiding out-of-bounds destinations *
                         else if(isOutOfDestinationBounds()) 
-                            cout << "Invalid cell. Try again." << endl;
+                            cout << "|!| Invalid cell. Try again |!|" << endl << endl;
                             
                         // * Avoiding destination point to be identically the starting point *
                         else if(destinationRow == currentRow && destinationColumn == currentColumn)
-                            cout << "Destination point must be different from starting position!" << endl;
+                            cout << "|!| Destination point must be different from starting position  |!|" << endl << endl;
                         
                         continue;   // After each invalid entry, repeat prompting
                         
                     } while(!isValidDestination(map));
                     // * End of destination point input *
 
-                    // * Display the destination position in map as D *
+                    // * Display the destination position in the map as D *
                     map[destinationRow][destinationColumn] = 'D';
 
                 }
@@ -274,13 +280,14 @@ int main() {
                 displayMap();
                 
                 simulationFinished = true;
+                route = displayRoute();
 
                 // ------------| Prompt a message according to the condition in which the movement process has ended |------------
                 
                 // * If the user successfully reached the destination *
                 if(isReached()) {
                     cout << "=============|  DESTINATION REACHED  |============="  << endl << endl;
-                    displaySummary();
+                    displayProgress(route);
                 }
 
                 // * If the user exceededd the limit of steps *
@@ -298,7 +305,7 @@ int main() {
 
             // * Display progress *
             case 4: {
-                displaySummary();
+                displayProgress(route);
                 break;
             }
 
@@ -325,9 +332,9 @@ int main() {
 
             // * Display error message for any invalid entry *
             default: {
-                cout << "Invalid input!" << endl;
+                cout << "|!| Invalid Input |!|" << endl << endl;
 
-                // * Allow cin to be used without infinite loops and clear the buffer for the next input*
+                // * Allow cin to be used without infinite loops and clear the buffer for the next input *
                 cin.clear();
                 cin.ignore(1000, '\n');
             }
@@ -412,7 +419,7 @@ void displayWelcome() {
 void displayRules() {
     cout << "----------------------------| Rules & Guidelines |---------------------------------- "    << endl
                                                                                                        << endl 
-         << "   1.  Rows and columns of the map are numbered 1 through 8."                             << endl
+         << "   1.  Rows and columns of the map are numbered 0 through 7."                             << endl
                                                                                                        << endl
          << "   2.  Before starting the movement process, add a starting position"                     << endl
          << "       and a destination (They are set once per run)."                                    << endl
@@ -421,11 +428,11 @@ void displayRules() {
          << "       bulding."                                                                          << endl
                                                                                                        << endl
          << "   4.  Starting position, destination point, and movements are all"                       << endl
-         << "       not allowed outside bounds (less than 1 or greater than 8)."                       << endl
+         << "       not allowed outside bounds (less than 0 or greater than 7)."                       << endl
          << "       or on blocked buldings (indicated as (#) in the map)."                             << endl
                                                                                                        << endl
          << "   5.  Cell movements: (N/n) for north (up), (S/s) for south (down),"                     << endl
-         << "       (E/e) for east (right), and (W/w) for west (left)."                                << endl
+         << "       (E/e) for east (right), (W/w) for west (left). ir (U/u) to undo a moevement."      << endl
                                                                                                        << endl
          << "   6.  Maximum successful steps is 20, attempting more before reaching"                   << endl
          << "       the selected destination will automatically end the simulation."                   << endl
@@ -578,7 +585,7 @@ string displayRoute() {
 
 
 // * Display Route History *
-void displaySummary() {
+void displayProgress(string route) {
 
     // * Display the upper border *
     for(int i = 1; i <= 65; i++) {
@@ -590,7 +597,7 @@ void displaySummary() {
     // * The 1st Three Lines *
     cout << left
             << "Route History: "    << endl
-            << displayRoute()       << endl
+            << route                << endl
                                     << endl
             << setw(20)
                 << "Last Position"
@@ -956,7 +963,7 @@ void movementProcess() {
         case 'Q': break;
         
         default: {
-            cout << endl << " |!| Invalid entry! |!| " << endl;
+            cout << endl << " |!| Invalid Entry |!| " << endl;
 
             // * Allow cin to be used without infinite loops and clear the buffer for the next input *
             cin.clear();
@@ -986,4 +993,3 @@ void addToHistory() {
     directionColumnHistory[historyCount]    = currentColumn;
     historyCount++;
 }
-
