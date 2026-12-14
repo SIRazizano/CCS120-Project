@@ -1,17 +1,53 @@
-#include <iostream>
-#include <iomanip>
-#include <string>
+/* =====================================================================
+ * Program    : Campus Courier Route Simulator
+ * Topic ID   : P01
+ * Course     : CCS120 | Computational Thinking & Programming | Fall 2026/2027
+ *
+ * Purpose    : A console-based, C++ program that simulates a courier moving across the campus map.
+ *              On an 8x8 map consisting of open and blocked cells, the courier moves one cell per 
+ *              command (N/S/E/W), rejecting any invalid moves (blocked cell, outside
+ *              the map, or a visited cell).
+ *              The main result of the program is the route built from the accepted moves, 
+ *              rather than a list of delivery records.
+ * 
+ * Features   : [Login Authentication], 
+ *              [Rules Screen], 
+ *              [Menu-Driven Interface], 
+ *              [Start & Destination Validation],
+ *              [N/S/E/W Movement With Move Validation], 
+ *              [Route History (Up To 20 Steps)],
+ *              [Successful & Rejected Move Counters],
+ *              [Arrival, Step-Limit, And Quit Detection],
+ *              [Route Restart]
+ *              Extensions: [Undo a Move, Accuracy Calculation]
+ * 
+ *
+ * Team | ID  : Abdulaziz Al-Rashed   | 2241100062
+ *              Mohammad Ayed         | 2241100512
+ *              Abdullateef Al-Nasser | 2241100075
+ *              Mohammad Al-Hammadi   | 2251100628
+ *              Saoud Al-Saeed        | 2241100744
+ * 
+ * Instructor : Mr. Sulaiman Khaled
+ * Date       : Dec 15, 2026
+ *
+ * Demo login : username = winterIsComing   password = ccs120
+ * ===================================================================== */
 
-using namespace std;
+#include <iostream>     // Input and output stream
+#include <iomanip>      // Input and output manipulation
+#include <string>       // Optional: For string built-in functions
+
+using namespace std;    // To use cout and cin instead of std::cout and std::cin
 
 // =================================| Global Variables |==================================
 
 // ------------------------------| Constants |--------------------------------
-const int ROWS        = 8, 
+const int ROWS        = 8,
           COLUMNS     = 8, 
           MAX_STEPS   = 20;
 
-const string USERNAME = "demo", 
+const string USERNAME = "winterIsComing", 
              PASSWORD = "ccs120";
 
 // ---------------------------| Boolean Variables |----------------------------
@@ -68,7 +104,6 @@ void    addToHistory                ();
 bool    isValidLogin                (string usernameInput, string passwordInput);
 bool    isValidStart                (char map[][COLUMNS]);
 bool    isValidDestination          (char map[][COLUMNS]);
-bool    isAvailableNextStep         (int row, int column);
 bool    isActiveRoute               ();
 bool    isReached                   ();
 bool    isOutOfStartingBounds       ();
@@ -94,7 +129,7 @@ int main() {
 
     displayWelcome();
 
-    // ---------------| Login + Simple Authentication |---------------
+    // * Login + Simple Authentication *
     cout << "========== LOGIN ==========" << endl;
 
 
@@ -286,17 +321,20 @@ int main() {
                 
                 // * If the user successfully reached the destination *
                 if(isReached()) {
-                    cout << "=============|  DESTINATION REACHED  |============="  << endl << endl;
+                    cout << "=============|  DESTINATION REACHED  |============="  << endl
+                         << "Reset the map to start a new simulation."             << endl 
+                         << endl;
                     displayProgress(route);
                 }
 
                 // * If the user exceededd the limit of steps *
                 else if(steps == MAX_STEPS)
-                    cout << "=============|  STEPS LIMIT REACHED  |============="   << endl;
+                    cout << "=============|  STEPS LIMIT REACHED  |============="   << endl
+                         << "Reset the map to start a new simulation."              << endl;
 
                 // * If the user chose to quit the simulation before reaching the destination or exceeding the limit *
                 else if(movement == 'q' || movement == 'Q')
-                    cout << "=============|  Exited task  |============="           << endl
+                    cout << "=============|  EXITED TASK  |============="           << endl
                          << "Reset the map to start a new simulation."              << endl;
                 
                 cout << endl;
@@ -406,7 +444,7 @@ void resetStatus() {
 void displayWelcome() {
     cout << "========================= " << "CAMPUS COURIER SIMULATOR " << " =========================" << endl
                                                                                                         << endl
-         << "Simulates a courier moving one cell at a time on an 8 x 8 campus map"                      << endl
+         << "Simulating a courier moving one cell at a time on an 8 x 8 campus map"                     << endl
                                                                                                         << endl
          << "============================================================================="             << endl
                                                                                                         << endl
@@ -742,19 +780,6 @@ bool isOutOfDestinationBounds() {
 
 
 
-bool isAvailableNextStep(int row, int column) {
-    return  (row >= 0    && row < ROWS)                 // Not out of vertical   bounds
-            &&
-            (column >= 0 && column < COLUMNS)           // Not out of horizontal bounds
-            &&
-            map[row][column] != '*'                     // not previous point
-            &&
-            map[row][column] != '#'                     // Not a blocked cell
-            ;
-}
-
-
-
 // * Check for movement task end (whether reached destination, steps limit reached, or quitted the process) *
 bool isActiveRoute() {
     return  !isReached() 
@@ -814,7 +839,7 @@ void moveNorth(int &currentRow, char map[][COLUMNS]) {
 
 
 void moveSouth (int &currentRow, char map[][COLUMNS]) {
-    if(currentRow + 1 > ROWS) {
+    if(currentRow + 1 >= ROWS) {
         cout << "|!| Cannot move courier out of vertival bounds. Try again. |!|" << endl << endl;
         rejected++;
         return;
@@ -843,7 +868,7 @@ void moveSouth (int &currentRow, char map[][COLUMNS]) {
 
 
 void moveEast (int &currentColumn, char map[][COLUMNS]) {
-    if(currentColumn + 1 > COLUMNS) {
+    if(currentColumn + 1 >= COLUMNS) {
         cout << "|!| Cannot move courier out of horizontal bounds. Try again. |!|" << endl << endl;
         rejected++;
         return;
