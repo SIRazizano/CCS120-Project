@@ -185,7 +185,7 @@ int main() {
 
                 // * Avoiding repeated entries after the first starting and destination points initialization *
                 if(routeSet) {
-                    cout << "|^| Starting and Destination positions are already set|^|" << endl
+                    cout << "|^| Starting and Destination positions are already set |^|" << endl
                                                                                         << endl;
                     break;
                 }
@@ -463,26 +463,26 @@ void displayRules() {
          << "       and a destination (They are set once per run)."                                    << endl
                                                                                                        << endl
          << "   3.  Starting position and destination cannot be defined in the same"                   << endl
-         << "       bulding."                                                                          << endl
+         << "       building."                                                                         << endl
                                                                                                        << endl
          << "   4.  Starting position, destination point, and movements are all"                       << endl
          << "       not allowed outside bounds (less than 0 or greater than 7)."                       << endl
-         << "       or on blocked buldings (indicated as (#) in the map)."                             << endl
+         << "       or on blocked buildings (indicated as (#) in the map)."                            << endl
                                                                                                        << endl
          << "   5.  Cell movements: (N/n) for north (up), (S/s) for south (down),"                     << endl
-         << "       (E/e) for east (right), (W/w) for west (left). ir (U/u) to undo a moevement."      << endl
+         << "       (E/e) for east (right), (W/w) for west (left). or (U/u) to undo a moevement."      << endl
                                                                                                        << endl
          << "   6.  Maximum successful steps is 20, attempting more before reaching"                   << endl
          << "       the selected destination will automatically end the simulation."                   << endl
                                                                                                        << endl
-         << "   7.  Successful steps are added the history list respectively."                         << endl
+         << "   7.  Successful steps are added to the history list respectively."                      << endl
                                                                                                        << endl
          << "   8.  During the movement process, each attempt is followed by the"                      << endl
          << "       corresponding progress details:"                                                   << endl
          << "       Current Position, Destination, Successful Steps, Rejected Steps,"                  << endl
          << "       History, and Accuracy."                                                            << endl
                                                                                                        << endl
-         << "   9.  Accuracy is calculated as following:"                                              << endl
+         << "   9.  Accuracy is calculated as follows:"                                                << endl
                                                                                                        << endl
          << "   \t\t\"Accuracy = Successful Steps ÷ Total Steps X 100\""                               << endl
                                                                                                        << endl
@@ -642,7 +642,7 @@ void displayProgress(string route) {
             << ": " << directionHistory[historyCount - 1]
          << right
             << setw(21)
-                << "Destintion"
+                << "Destination"
             << ": " << "(" << destinationRow << "," << destinationColumn << ")"
             << endl;
     
@@ -840,7 +840,7 @@ void moveNorth(int &currentRow, char map[][COLUMNS]) {
 
 void moveSouth (int &currentRow, char map[][COLUMNS]) {
     if(currentRow + 1 >= ROWS) {
-        cout << "|!| Cannot move courier out of vertival bounds. Try again. |!|" << endl << endl;
+        cout << "|!| Cannot move courier out of vertical bounds. Try again. |!|" << endl << endl;
         rejected++;
         return;
     } 
