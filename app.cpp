@@ -809,18 +809,21 @@ bool isReached() {
 // * Move the courier (current position) north (up) *
 void moveNorth(int &currentRow, char map[][COLUMNS]) {
 
+    // * Check if the next step is out of upper bounds *
     if(currentRow - 1 < 0) {
         cout << "|!| Cannot move courier out of vertical bounds. Try again. |!|" << endl << endl;
         rejected++;
         return;
     }
-
+    
+    // * Check if the next step is a blocked cell *
     else if(map[currentRow - 1][currentColumn] == '#') {
         cout << "|!| Cell blocked. Try again. |!|" << endl << endl;
         rejected++;
         return;
     }
 
+    // * Check if the next step is a visited cell *
     else if(map[currentRow - 1][currentColumn] == '*') {
         cout << " |!| Cannot return to a previous successful step! |!| " << endl << endl;
         rejected++;
@@ -838,19 +841,24 @@ void moveNorth(int &currentRow, char map[][COLUMNS]) {
 
 
 
+// * Move the courier (current position) south (down) *
 void moveSouth (int &currentRow, char map[][COLUMNS]) {
+
+    // * Check whether the next step is out of bottom bounds *
     if(currentRow + 1 >= ROWS) {
         cout << "|!| Cannot move courier out of vertical bounds. Try again. |!|" << endl << endl;
         rejected++;
         return;
     } 
     
+    // * Check whether the next step is a blocked cell *
     else if(map[currentRow + 1][currentColumn] == '#') {
         cout << "|!| Cell blocked. Try again. |!|" << endl << endl;
         rejected++;
         return;
     }
-
+    
+    // * Check whether the next step is a visited cell *
     else if(map[currentRow + 1][currentColumn] == '*') {
         cout << " |!| Cannot return to a previous successful step! |!| " << endl << endl;
         rejected++;
@@ -867,19 +875,24 @@ void moveSouth (int &currentRow, char map[][COLUMNS]) {
 
 
 
+// * Move the courier (current position) east (right) *
 void moveEast (int &currentColumn, char map[][COLUMNS]) {
+
+    // * Check whether the next step is out of righ bounds *
     if(currentColumn + 1 >= COLUMNS) {
         cout << "|!| Cannot move courier out of horizontal bounds. Try again. |!|" << endl << endl;
         rejected++;
         return;
     } 
     
+    // * Check whether the next step is a blocked cell *
     else if(map[currentRow][currentColumn + 1] == '#') {
         cout << "|!| Cell blocked. Try again. |!|" << endl << endl;
         rejected++;
         return;
     }
 
+    // * Check whether the next step is a visited cell *
     else if(map[currentRow][currentColumn + 1] == '*') {
         cout << " |!| Cannot return to a previous successful step |!| " << endl << endl;
         rejected++;
@@ -896,19 +909,24 @@ void moveEast (int &currentColumn, char map[][COLUMNS]) {
 
 
 
+// * Move the courier (current position) west (left) *
 void moveWest (int &currentColumn, char map[][COLUMNS]) {
+
+    // * Check whether the next step is out of the left bounds*
     if(currentColumn - 1  < 0) {
         cout << "|!| Cannot move courier out of horizontal bounds. Try again. |!|" << endl << endl;
         rejected++;
         return;
     } 
     
+    // * Check whether the next step is a blocked cell *
     else if(map[currentRow][currentColumn - 1] == '#') {
         cout << "|!| Cell blocked. Try again. |!|" << endl << endl;
         rejected++;
         return;
     }
 
+    // * Check whether the next step is a visited cell *
     else if(map[currentRow][currentColumn - 1] == '*') {
         cout << " |!| Cannot return to a previous successful step! |!| " << endl << endl;
         rejected++;
@@ -926,7 +944,9 @@ void moveWest (int &currentColumn, char map[][COLUMNS]) {
 
 // * Undo a step *
 void undoStep() {
-    if(historyCount - 1== 0) {
+
+    // * Check whether there is only the starting position in the route history using historyCount *
+    if(historyCount - 1 == 0) {
         cout << "No previous movement to undo." << endl;
         return;
     }
@@ -944,6 +964,7 @@ void undoStep() {
 
 
 
+// * The whole movement function (Main Menu's case 3) *
 void movementProcess() {
     // * Respond according to input *
     switch(movement) {
@@ -987,6 +1008,7 @@ void movementProcess() {
         case 'q':
         case 'Q': break;
         
+        // * For any invalid entries *
         default: {
             cout << endl << " |!| Invalid Entry |!| " << endl;
 
@@ -996,12 +1018,12 @@ void movementProcess() {
         }
     }
 
-    // * Calculate accuracy after each move *
     accuracy = ((steps + rejected) ? static_cast<double>(steps) / (steps + rejected) * 100 : 0);
 }
 
 
 
+// * Add the current position to directionHistory *
 void addToHistory() {
     string currentPosition;
     if(historyCount > MAX_STEPS) return;
@@ -1012,9 +1034,8 @@ void addToHistory() {
     currentPosition += to_string(currentColumn);
     currentPosition += ")";
 
-    directionHistory[historyCount] = currentPosition;
-    
-    directionRowHistory   [historyCount]    = currentRow;
-    directionColumnHistory[historyCount]    = currentColumn;
+    directionHistory       [historyCount]    = currentPosition;
+    directionRowHistory    [historyCount]    = currentRow;
+    directionColumnHistory [historyCount]    = currentColumn;
     historyCount++;
 }
