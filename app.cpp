@@ -81,7 +81,7 @@ char map[ROWS][COLUMNS] = {
 };
 
 int directionRowHistory    [MAX_STEPS + 1] = {};    // The 20 movement rows + starting row
-int directionColumnHistory [MAX_STEPS + 1] = {};    // The 20 moevement columns + starting column
+int directionColumnHistory [MAX_STEPS + 1] = {};    // The 20 movement columns + starting column
 string directionHistory    [MAX_STEPS + 1] = {};    // The 20 steps + the starting position
 
 
@@ -183,7 +183,7 @@ int main() {
             // * Set starting position & destination *
             case 1: {
 
-                // * Avoiding repeated entries after the first starting and destination points innitilization *
+                // * Avoiding repeated entries after the first starting and destination points initialization *
                 if(routeSet) {
                     cout << "|^| Starting and Destination positions are already set|^|" << endl
                                                                                         << endl;
@@ -259,7 +259,7 @@ int main() {
                 }
                 cout << endl;
 
-                // * To avoid multiple attempts for innitializing starting and destination positions *
+                // * To avoid multiple attempts for initializing starting and destination positions *
                 routeSet = true;
                 
                 displayMap();
@@ -283,7 +283,7 @@ int main() {
                     break;
                 }
 
-                // * Check if the user exitted the movement (ended the task) *
+                // * Check if the user exited the movement (ended the task) *
                 if(!isActiveRoute() && simulationFinished) {
                     cout << "|!| Task is already ended |!|" 
                          << endl;
@@ -306,12 +306,12 @@ int main() {
 
                     cout << endl;
                     
-                    // * Start movement process (move and validate next moves)
+                    // * Start movement process (move and validate next moves) *
                     movementProcess();
                 } while(isActiveRoute());
                 // * End of movement process *
 
-                // & Display the map for the last attempt
+                // * Display the map for the last attempt *
                 displayMap();
                 
                 simulationFinished = true;
@@ -327,7 +327,7 @@ int main() {
                     displayProgress(route);
                 }
 
-                // * If the user exceededd the limit of steps *
+                // * If the user exceeded the limit of steps *
                 else if(steps == MAX_STEPS)
                     cout << "=============|  STEPS LIMIT REACHED  |============="   << endl
                          << "Reset the map to start a new simulation."              << endl;
@@ -347,7 +347,7 @@ int main() {
                 break;
             }
 
-            // * Reset whole task (progress details and path seeked on the map) *
+            // * Reset whole task (progress details and path taken on the map) *
             case 5: {
                 if(steps == 0 && !simulationFinished) {
                     cout << "|!| No change to reset |!|" << endl
@@ -382,13 +382,13 @@ int main() {
     } while(choice != 6);
     // * End of the menu process *
 
-    cout << "#^# Successfully exitted the program. #^#";
+    cout << "#^# Successfully exited the program. #^#";
     return 0;
 }
 
 
 
-// =============================================| Function Dfinitions |=============================================
+// =============================================| Function Definitions |=============================================
 
 // --------------------| Value-Changing Functions |--------------------
 void resetStatus() {
@@ -398,7 +398,7 @@ void resetStatus() {
     accuracy           =     0,     historyCount = 0,
     simulationFinished = false;
 
-    // * Make a constant reference map so that the global map array is resetted accordingly *
+    // * Make a constant reference map so that the global map array is reseted accordingly *
     static const char ORIGINAL_ARRAY[ROWS][COLUMNS] = {
         {'.', '.', '#', '.', '.', '.', '.', '.'},
         {'.', '#', '#', '.', '#', '#', '#', '.'},
@@ -417,7 +417,7 @@ void resetStatus() {
         }
     }
 
-    // * Return the courier to the starting position and make sure the destination point is labeled to D *
+    // * Return the courier to the starting position and make sure the destination point is labeled D *
     currentRow    = startRow;
     currentColumn = startColumn;
 
@@ -512,14 +512,14 @@ void displayMenu() {
 
 void displayMap() {
 
-    // * Display columns header, start counting from 1 *
+    // * Display columns header, start counting from 0 *
     cout << "    0 1 2 3 4 5 6 7 "    << endl
          << "  +-----------------+"   << endl;
 
     // * Display row numbering line & the whole map between the columns header and the row numbering line *
     for(int row = 0; row < ROWS; row++) {
 
-        // * Start counting from 1 *
+        // * Start counting from 0 *
         cout << row << " | ";
 
         // * Display the map between the borders *
@@ -601,7 +601,7 @@ string displayRoute() {
     string fullRoute;
     for(int point = 0; point < historyCount; point++) {
 
-        // * Organize the history string as a string of 4 points per line *
+        // * Organize the history string as a string of 5 points per line *
         if(point % 5 == 0 && point != 0) {
             fullRoute += "\n";
             fullRoute += directionHistory[point];
@@ -657,7 +657,7 @@ void displayProgress(string route) {
             << ": " << rejected
             << endl;
     
-    // * Th 5th line
+    // * The 5th line
     cout << left
             << setw(20)
                 << "History Used"
@@ -752,7 +752,7 @@ bool isValidDestination(char map[][COLUMNS]) {
 
 
 
-// * Check bounds innitialization for both start and destination positions *
+// * Check bounds initialization for both start and destination positions *
 bool isOutOfStartingBounds() {
     return currentRow < 0 
            || 
@@ -766,7 +766,7 @@ bool isOutOfStartingBounds() {
 
 
 
-// * Check bounds innitialization for both start and destination positions *
+// * Check bounds initialization for both start and destination positions *
 bool isOutOfDestinationBounds() {
     return destinationRow < 0 
            || 
@@ -780,7 +780,7 @@ bool isOutOfDestinationBounds() {
 
 
 
-// * Check for movement task end (whether reached destination, steps limit reached, or quitted the process) *
+// * Check for movement task end (whether reached destination, steps limit reached, or quit the process) *
 bool isActiveRoute() {
     return  !isReached() 
             && 
