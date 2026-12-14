@@ -349,11 +349,14 @@ int main() {
 
             // * Reset whole task (progress details and path taken on the map) *
             case 5: {
+
+                // * Do not allow reset if no changes occured, and display a message telling that *
                 if(steps == 0 && !simulationFinished) {
                     cout << "|!| No change to reset |!|" << endl
                                                          << endl;
                     break;
                 }
+
                 resetStatus();
                 cout << "|!| Progress reset |!|" << endl
                                              << endl;
@@ -599,9 +602,11 @@ void displayProgress() {
 // * Iterate through each element of directionHistory and return all of them combined in organized string then return that string *
 string displayRoute() {
     string fullRoute;
+
+    // * Iterate through all available elements of the directionHistory array *
     for(int point = 0; point < historyCount; point++) {
 
-        // * Organize the history string as a string of 5 points per line *
+        // * Organize the history string as a string of 5 positions per line *
         if(point % 5 == 0 && point != 0) {
             fullRoute += "\n";
             fullRoute += directionHistory[point];
