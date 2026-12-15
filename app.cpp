@@ -36,7 +36,7 @@
 
 #include <iostream>     // Input and output stream
 #include <iomanip>      // Input and output manipulation
-#include <string>       // Optional: For string built-in functions
+#include <string>       // Optional: For some string built-in functions
 
 using namespace std;    // To use cout and cin instead of std::cout and std::cin
 
@@ -95,7 +95,6 @@ void    displayMap                  ();
 void    displayRules                ();
 void    resetStatus                 ();
 void    displayMenu                 ();
-void    displayWelcome              ();
 void    displayProgress             ();
 void    displayInstructions         ();
 void    addToHistory                ();
@@ -126,8 +125,6 @@ int main() {
 
     int choice;
     int loginAttempts = 0;
-
-    displayWelcome();
 
     // * Login + Simple Authentication *
     cout << "========== LOGIN ==========" << endl;
@@ -238,15 +235,15 @@ int main() {
                                             
                         // * Avoiding destinations in blocked cells *
                         if(map[destinationRow][destinationColumn] == '#') 
-                            cout << "|!| Cell blocked, choose a valid, dotted cell |!|" << endl << endl;
+                            cout << "|!| Cell blocked, choose a valid, dotted cell |!|" << endl;
                         
                         // * Avoiding out-of-bounds destinations *
                         else if(isOutOfDestinationBounds()) 
-                            cout << "|!| Invalid cell. Try again |!|" << endl << endl;
+                            cout << "|!| Invalid cell. Try again |!|" << endl;
                             
                         // * Avoiding destination point to be identically the starting point *
                         else if(destinationRow == currentRow && destinationColumn == currentColumn)
-                            cout << "|!| Destination point must be different from starting position  |!|" << endl << endl;
+                            cout << "|!| Destination point must be different from starting position  |!|" << endl;
                         
                         continue;   // After each invalid entry, repeat prompting
                         
@@ -343,6 +340,14 @@ int main() {
 
             // * Display progress *
             case 4: {
+
+                // * Do not show summary panel unless the user enters and exits a movement session *
+                if(!simulationFinished) {
+                    cout << "|!| Progress is empty. To view progress details, please start a movement session |!|" << endl
+                                                                                                                   << endl;
+                    break;
+                }
+
                 displayProgress(route);
                 break;
             }
@@ -358,6 +363,7 @@ int main() {
                 }
 
                 resetStatus();
+                route = "";
                 cout << "|!| Progress reset |!|" << endl
                                              << endl;
 
@@ -395,7 +401,15 @@ int main() {
 
 // --------------------| Value-Changing Functions |--------------------
 void resetStatus() {
-        
+    
+    // * Reset all path history (rows, columns, and full pairs)
+    for(int i = 0; i < MAX_STEPS + 1; i++) {
+        if(i == 0) continue;
+        directionColumnHistory [i] = 0;
+        directionRowHistory    [i] = 0;
+        directionHistory       [i] = "";
+    }
+
     // * Reset all changing variables *
     steps              =     0,     rejected     = 0,
     accuracy           =     0,     historyCount = 0,
@@ -429,32 +443,12 @@ void resetStatus() {
     map[currentRow][currentColumn]         = 'C';
     map[destinationRow][destinationColumn] = 'D';
     
-    // * Reset all path history (rows, columns, and full pairs)
-    for(int i = 0; i < MAX_STEPS + 1; i++) {
-        if(i == 0) continue;
-        directionColumnHistory [i] = 0;
-        directionRowHistory    [i] = 0;
-        directionHistory       [i] = "";
-    }
 
 }
 
 
 
 // --------------------| Display Functions |--------------------
-
-// * Display the Welcome label after successfully logging in *
-void displayWelcome() {
-    cout << "========================= " << "CAMPUS COURIER SIMULATOR " << " =========================" << endl
-                                                                                                        << endl
-         << "Simulating a courier moving one cell at a time on an 8 x 8 campus map"                     << endl
-                                                                                                        << endl
-         << "============================================================================="             << endl
-                                                                                                        << endl
-         ;   
-}
-
-
 
 // * Display simulator rules & guidelines
 void displayRules() {
@@ -490,7 +484,6 @@ void displayRules() {
          << "   \t\t\"Accuracy = Successful Steps ÷ Total Steps X 100\""                               << endl
                                                                                                        << endl
          << "   10. Undoing a step will remove the undone position from history,"                      << endl
-         << "       yet it does not decrement the steps counter."                                      << endl
                                                                                                        << endl
          << "------------------------------------------------------------------------------------ "    << endl
                                                                                                        << endl
